@@ -104,7 +104,7 @@ class GestureClassification:
         thr_angle = 65.
         thr_angle_thumb = 30.
         thr_angle_s = 49.
-        gesture_str = "Undefined"
+        gesture_int = -1
 
         angle_list = self._hand_angle(hand)
 
@@ -113,45 +113,44 @@ class GestureClassification:
         if (angle_list[0] > thr_angle_thumb) and (angle_list[1] > thr_angle) and (angle_list[2] > thr_angle) and (
                 angle_list[3] > thr_angle) and (angle_list[4] > thr_angle) and \
                 not firstOpen and not secondOpen and not thirdOpen and not fourthOpen:
-            gesture_str = "Zero"
+            gesture_int = 0
         elif (angle_list[0] > thr_angle_thumb) and (angle_list[1] < thr_angle_s) and (angle_list[2] > thr_angle) and (
                 angle_list[3] > thr_angle) and (angle_list[4] > thr_angle) and \
                 firstOpen and not secondOpen and not thirdOpen and not fourthOpen:
-            gesture_str = "One"
+            gesture_int = 1
         elif (angle_list[0] > thr_angle_thumb) and (angle_list[1] < thr_angle_s) and (angle_list[2] < thr_angle_s) and (
                 angle_list[3] > thr_angle) and (angle_list[4] > thr_angle) and \
                 not thumbOpen and firstOpen and secondOpen and not thirdOpen and not fourthOpen:
-            gesture_str = "Two"
+            gesture_int = 2
         elif (angle_list[0] > thr_angle_thumb) and (angle_list[1] < thr_angle_s) and (angle_list[2] < thr_angle_s) and (
                 angle_list[3] < thr_angle_s) and (angle_list[4] > thr_angle) and \
                 not thumbOpen and firstOpen and secondOpen and thirdOpen and not fourthOpen:
-            gesture_str = "Three"
+            gesture_int = 3
         elif (angle_list[0] > thr_angle_thumb) and (angle_list[1] < thr_angle_s) and (angle_list[2] < thr_angle_s) and (
                 angle_list[3] < thr_angle_s) and (angle_list[4] < thr_angle) and \
                 firstOpen and secondOpen and thirdOpen and fourthOpen:
-            gesture_str = "Four"
+            gesture_int = 4
         elif (angle_list[0] < thr_angle_s) and (angle_list[1] < thr_angle_s) and (angle_list[2] < thr_angle_s) and (
                 angle_list[3] < thr_angle_s) and (angle_list[4] < thr_angle_s) and \
                 thumbOpen and firstOpen and secondOpen and thirdOpen and fourthOpen:
-            gesture_str = "Five"
+            gesture_int = 5
         elif (angle_list[0] < thr_angle_s) and (angle_list[1] > thr_angle) and (angle_list[2] > thr_angle) and (
                 angle_list[3] > thr_angle) and (angle_list[4] < thr_angle_s) and \
                 thumbOpen and not firstOpen and not secondOpen and not thirdOpen and fourthOpen:
-            gesture_str = "Six"
+            gesture_int = 6
         elif (angle_list[0] < thr_angle_s) and (angle_list[1] < thr_angle) and (angle_list[2] > thr_angle) and (
                 angle_list[3] > thr_angle) and (angle_list[4] > thr_angle_s) and \
                 thumbOpen and firstOpen and not secondOpen and not thirdOpen and not fourthOpen:
-            gesture_str = "Seven"
+            gesture_int = 7
         elif (angle_list[0] < thr_angle_s) and (angle_list[1] < thr_angle) and (angle_list[2] < thr_angle) and (
                 angle_list[3] > thr_angle) and (angle_list[4] > thr_angle_s) and \
                 thumbOpen and firstOpen and secondOpen and not thirdOpen and not fourthOpen:
-            gesture_str = "Eight"
+            gesture_int = 8
         elif (angle_list[0] < thr_angle_s) and (angle_list[1] < thr_angle) and (angle_list[2] < thr_angle) and (
                 angle_list[3] < thr_angle) and (angle_list[4] > thr_angle_s) and \
                 thumbOpen and firstOpen and secondOpen and thirdOpen and not fourthOpen:
-            gesture_str = "Nine"
-
-        return gesture_str
+            gesture_int = 9
+        return gesture_int
 
     def classify(self, landmarks):
         hand = landmarks[:21, :2]
@@ -160,8 +159,7 @@ class GestureClassification:
 
 gc = GestureClassification()
 
-hand_data = {"visible": False, "pos_x": 0.0, "pos_y": 0.0, "gesture": "Undefined"}
-hand_data = [hand_data.copy(), hand_data.copy()]  # [left_hand, right_hand]
+SINGLE_HAND_DATA_TEMPLATE = {"visible": False, "pos_x": 0.0, "pos_y": 0.0, "gesture": -1}
 
 
 def evaluate(frame: cv.typing.MatLike):
@@ -173,6 +171,7 @@ def evaluate(frame: cv.typing.MatLike):
         if handpose is not None:
             hands = np.vstack((hands, handpose))
     
+    hand_data = [SINGLE_HAND_DATA_TEMPLATE.copy(), SINGLE_HAND_DATA_TEMPLATE.copy()]
     for handpose in hands:
         conf = handpose[-1]
         bbox = handpose[0:4].astype(np.int32)
@@ -195,5 +194,5 @@ def evaluate(frame: cv.typing.MatLike):
         
         cv.rectangle(frame, (bbox[0], bbox[1]), (bbox[2], bbox[3]), (0, 255, 0), 2)
         
-        
+    
     return hand_data
