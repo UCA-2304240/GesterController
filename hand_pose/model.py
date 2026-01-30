@@ -163,19 +163,25 @@ SINGLE_HAND_DATA_TEMPLATE = {"visible": False, "pos_u": 0.0, "pos_v": 0.0, "gest
 
 
 def evaluate(frame: cv.typing.MatLike):
+    # Run Model
     palms = palm_detector.infer(frame)
     hands = np.empty(shape=(0, 132))
-
     for palm in palms:
         handpose = handpose_detector.infer(frame, palm)
         if handpose is not None:
             hands = np.vstack((hands, handpose))
     
+    # Prepare Output
+    debug_frame = frame.copy()
+    debug_text = []
     hand_data = [SINGLE_HAND_DATA_TEMPLATE.copy(), SINGLE_HAND_DATA_TEMPLATE.copy()]
     for handpose in hands:
         conf = handpose[-1]
         bbox = handpose[0:4].astype(np.int32)
-        bbox_center_uv = ( (bbox[0] + bbox[2]) / frame.shape[1] , (bbox[1] + bbox[3]) / frame.shape[0] )
+        bbox_center_uv = ( 
+                          (bbox[0] + bbox[2]) / (2 * frame.shape[1]) , 
+                          (bbox[1] + bbox[3]) / (2 * frame.shape[0]) 
+                          )
         handedness = handpose[-2]
         if handedness <= 0.5:
             handedness_text = 'Left'
@@ -188,11 +194,37 @@ def evaluate(frame: cv.typing.MatLike):
         
         hand_idx = 0 if handedness_text == 'Left' else 1
         hand_data[hand_idx]["visible"] = True
-        hand_data[hand_idx]["pos_u"] = 1 - bbox_center_uv[0]
+        hand_data[hand_idx]["pos_u"] = 1 - bbox_center_uv[0] # Flip U for screen mirroring
         hand_data[hand_idx]["pos_v"] = bbox_center_uv[1]
         hand_data[hand_idx]["gesture"] = gesture
         
-        cv.rectangle(frame, (bbox[0], bbox[1]), (bbox[2], bbox[3]), (0, 255, 0), 2)
-        
+        # Debug Frame
+        # bounding box
+        cv.rectangle(debug_frame, (bbox[0], bbox[1]), (bbox[2], bbox[3]), (0, 255, 0), 2)
+        if handedness_text == 'Left':
+            debug_text.append(f"Left")
+            debug_text.append(f'Pos: {1 - bbox_center_uv[0]:.2f}, {bbox_center_uv[1]:.2f}')
+            debug_text.append(f'Gesture: {gesture}')
+            
+    cv.flip(debug_frame, 1, debug_frame)
+    debug_text = '\n'.join(debug_text)
+    debug_frame = put_text(debug_frame, debug_text, start_position=(10, 30))
+
     
-    return hand_data
+    return (hand_data, debug_frame)
+
+def put_text(frame, text, start_position=(10, 30), vertical_gap=30, color=(0, 255, 0), font_scale=1):
+    vertical_gap *= font_scale
+    text_lines = text.split('\n')
+    for i, line in enumerate(text_lines):
+        position = (start_position[0], start_position[1] + i * vertical_gap)
+        cv.putText(
+            frame,
+            line,
+            position,
+            cv.FONT_HERSHEY_SIMPLEX,
+            font_scale,
+            color,
+            2,
+        )
+    return frame
