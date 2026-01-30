@@ -159,7 +159,7 @@ class GestureClassification:
 
 gc = GestureClassification()
 
-SINGLE_HAND_DATA_TEMPLATE = {"visible": False, "pos_x": 0.0, "pos_y": 0.0, "gesture": -1}
+SINGLE_HAND_DATA_TEMPLATE = {"visible": False, "pos_u": 0.0, "pos_v": 0.0, "gesture": -1}
 
 
 def evaluate(frame: cv.typing.MatLike):
@@ -188,8 +188,8 @@ def evaluate(frame: cv.typing.MatLike):
         
         hand_idx = 0 if handedness_text == 'Left' else 1
         hand_data[hand_idx]["visible"] = True
-        hand_data[hand_idx]["pos_x"] = bbox_center_uv[0] * -0.5 + 0.5
-        hand_data[hand_idx]["pos_y"] = bbox_center_uv[1] * -0.5 + 0.5
+        hand_data[hand_idx]["pos_u"] = 1 - bbox_center_uv[0]
+        hand_data[hand_idx]["pos_v"] = bbox_center_uv[1]
         hand_data[hand_idx]["gesture"] = gesture
         
         cv.rectangle(frame, (bbox[0], bbox[1]), (bbox[2], bbox[3]), (0, 255, 0), 2)

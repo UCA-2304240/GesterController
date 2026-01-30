@@ -1,18 +1,24 @@
-# AI-4-Creativity-Project-Template (25/26)
+# AI-4-Creativity-Project (25/26)
 
 
-
-## Student name:
-## Student number: 
-## Project title:
-## Link to project video recording: 
+# Info
+Student Name: Ivan Yan
+Student number: 2304240
+Project title: GestureController
+Link to project video recording: ##############
 
 # Setup instructions:
 
-Instructions for setting up the conda environment, any files that need downloading, and the specific technical instructions for how to run your code project go here:
 
-```
-CLI instructions should go in a code block like this
-```
-
+1. Clone and navigate to the repository on your local machine
+2. Grant Permissions
+Mac: `setting -> security & privacy -> Accessibility -> Terminal 'check'`
+3. Install the required dependencies:
+    ```bash
+    pip install -r requirements.txt
+    ```
+4. Run the application
+    ```bash
+    python main.py
+    ```
 
