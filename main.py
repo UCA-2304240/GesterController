@@ -64,7 +64,7 @@ input_config = {
         "input_type": "hold",
     },
     "left_3": {
-        "action_param": "ctrl+c",
+        "action_param": "end",
         "action_type": "key",
         "input_type": "toggle"
     },
@@ -155,6 +155,8 @@ def on_gesture_change(hand_index: int, gesture_index: int, gesture_state: bool):
                     case "hold":
                         globals()[action_param] = gesture_state
             case "key":
+                if action_param == "end" and gesture_state:
+                    os._exit(0)
                 
                 def keyFunc(key: str, down: bool, double=False):
                     if key in MOUSE_KEYS:

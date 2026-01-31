@@ -76,7 +76,7 @@ Create an `input_config.json` file in the project root directory to customize ge
         "input_type": "double_click",
     },
     "left_3": {
-        "action_param": "ctrl+c",
+        "action_param": "end",
         "action_type": "key",
         "input_type": "toggle"
     },
@@ -96,7 +96,9 @@ Create an `input_config.json` file in the project root directory to customize ge
 - **action_param**:
 
   - For `"variable"`: Variable name (e.g., "mouse_control")
-  - For `"key"`: Key combination (e.g., "ctrl+c", "space", "mouseleft")
+  - For `"key"`: Key combination (e.g., "end", "space", "mouseleft")
+  - **"end"**: Terminates the program when triggered
+
 - **input_type**:
 
   - `"toggle"`: Activates once when gesture is detected
