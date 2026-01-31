@@ -210,4 +210,5 @@ cython_debug/
 !README.md
 !demo_media/*.*
 !requirements.txt
+!showcase.mp4
 

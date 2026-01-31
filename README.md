@@ -5,7 +5,7 @@
 Student Name: Ivan Yan
 Student number: 2304240
 Project title: GestureController
-Link to project video recording: ##############
+Link to project video recording: [showcase.mp4](showcase.mp4)
 
 ## Setup instructions:
 
