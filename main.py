@@ -24,7 +24,11 @@ def remap(value, in_min, in_max, out_min, out_max):
 SCREEN_WIDTH, SCREEN_HEIGHT = gui.size()
 SCREEN_SIZE = Vector2(SCREEN_WIDTH, SCREEN_HEIGHT)
 
+MOUSE_KEYS = ["mouseleft", "mousemiddle", "mouseright"]
+VALID_KEYS = gui.KEYBOARD_KEYS + MOUSE_KEYS
+
 MOUSE_SENSITIVITY = 500
+MOUSE_CONTROL_RIGHT = True # Control mouse with right hand
 
 mouse_control = False  # For saving location on first frame of mouse control
 mouse_offsest = None
@@ -33,13 +37,38 @@ hand_data = [HandData(), HandData()]  # [left_hand, right_hand]
 
 # Default input configuration
 input_config = {
-    "left_1": {
-        "action_param": "mouse_control",
-        "action_type": "variable",
+    "right_1": {
+        "action_param": "mouseleft",
+        "action_type": "key",
         "input_type": "hold",
     },
+    "right_2": {
+        "action_param": "mouseleft",
+        "action_type": "key",
+        "input_type": "double_click",
+    },
     "right_3": {
+        "action_param": "mouseright",
+        "action_type": "key",
+        "input_type": "toggle",
+    },
+    "right_4": {
+        "action_param": "mouse_control",
+        "action_type": "variable",
+        "input_type": "toggle",
+    },
+    "right_5": {
+        "action_param": "space+mouseleft",
+        "action_type": "key",
+        "input_type": "hold",
+    },
+    "left_3": {
         "action_param": "ctrl+c",
+        "action_type": "key",
+        "input_type": "toggle"
+    },
+    "left_2": {
+        "action_param": "r",
         "action_type": "key",
         "input_type": "toggle"
     }
@@ -66,11 +95,18 @@ def load_config():
                     f"Invalid action type: {action_data['action_type']} in {action_name}"
                 )
                 continue
-            if action_data["input_type"] not in ["toggle", "hold"]:
+            if action_data["input_type"] not in ["toggle", "hold", "double_click"]:
                 print(
                     f"Invalid input type: {action_data['input_type']} in {action_name}"
                 )
                 continue
+            if action_data["input_type"] == "double_click":
+                for key in action_data["action_param"].split("+"):
+                    if key not in MOUSE_KEYS:
+                        print(
+                            f"Double click input type only supports single mouse keys in {action_name}"
+                        )
+                        continue
             if action_data["action_type"] == "variable":
                 if action_data["action_param"] not in globals():
                     print(
@@ -79,7 +115,7 @@ def load_config():
                     continue
             if action_data["action_type"] == "key":
                 for key in action_data["action_param"].split("+"):
-                    if key not in gui.KEYBOARD_KEYS:
+                    if key not in VALID_KEYS:
                         print(f"Unknown key: {key} in {action_name}")
                         continue
                 pass
@@ -113,22 +149,38 @@ def on_gesture_change(hand_index: int, gesture_index: int, gesture_state: bool):
                     return
                 match input_type:
                     case "toggle":
-                        globals()[action_param] = not globals()[action_param]
+                        if gesture_state:
+                            globals()[action_param] = not globals()[action_param]
                     case "hold":
                         globals()[action_param] = gesture_state
             case "key":
+                
+                def keyFunc(key: str, down: bool, double=False):
+                    if key in MOUSE_KEYS:
+                        key = key.removeprefix("mouse")
+                        if down:
+                            gui.mouseDown(button=key)
+                        else:
+                            gui.mouseUp(button=key)
+                    else:
+                        if down:
+                            gui.keyDown(key)
+                        else:
+                            gui.keyUp(key)
+                    
                 keys = action_param.split("+")
                 match input_type:
                     case "toggle":
                         for key in keys:
-                            gui.keyDown(key)
+                            keyFunc(key, True)
                         for key in keys:
-                            gui.keyUp(key)
+                            keyFunc(key, False)
+                    case "double_click":
+                        gui.doubleClick(button=action_param.removeprefix("mouse"))
 
                     case "hold":
                         for key in keys:
-                            gui.keyDown(
-                                key) if gesture_state else gui.keyUp(key)
+                            keyFunc(key, gesture_state)
 
 
 def main_loop():
@@ -155,7 +207,8 @@ def main_loop():
                 hand_data[i].gesture[j].value = gesture_int == j
 
         if mouse_control:
-            mouse_pos = Vector2(pose_data[0]["pos_u"], pose_data[0]["pos_v"])
+            m_idx = int(MOUSE_CONTROL_RIGHT)
+            mouse_pos = Vector2(pose_data[m_idx]["pos_u"], pose_data[m_idx]["pos_v"])
             mouse_pos *= MOUSE_SENSITIVITY
 
             if mouse_offsest is None:
