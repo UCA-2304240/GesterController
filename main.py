@@ -2,6 +2,7 @@ import cv2 as cv
 import pyautogui as gui
 import json
 import os
+import argparse
 
 import hand_pose.model as hand_pose
 from data_types import *
@@ -75,10 +76,10 @@ input_config = {
 }
 
 
-def load_config():
+def load_config(config_path="input_config.json"):
     try:
-        if os.path.exists("input_config.json"):
-            with open("input_config.json", "r") as f:
+        if os.path.exists(config_path):
+            with open(config_path, "r") as f:
                 temp_input_config = json.load(f)
         else:
             return
@@ -183,7 +184,7 @@ def on_gesture_change(hand_index: int, gesture_index: int, gesture_state: bool):
                             keyFunc(key, gesture_state)
 
 
-def main_loop():
+def main_loop(show_debug=True):
     deviceId = 0
     cap = cv.VideoCapture(deviceId)
 
@@ -194,7 +195,8 @@ def main_loop():
             break
 
         pose_data, debug_frame = hand_pose.evaluate(frame)
-        cv.imshow("Hand Pose Debug", debug_frame)
+        if show_debug:
+            cv.imshow("Hand Pose Debug", debug_frame)
 
         # Update hand data
         for i in range(2):
@@ -222,7 +224,24 @@ def main_loop():
                 globals()["mouse_offsest"] = None
 
 
+def parse_arguments():
+    parser = argparse.ArgumentParser(description="Gesture Controller - Control your computer with hand gestures")
+    parser.add_argument(
+        "-c", "--config",
+        type=str,
+        default="input_config.json",
+        help="Path to the input configuration file (default: input_config.json)"
+    )
+    parser.add_argument(
+        "-d", "--debug",
+        action="store_true",
+        help="Show debug frame with hand pose visualization"
+    )
+    return parser.parse_args()
+
+
 if __name__ == "__main__":
-    load_config()
+    args = parse_arguments()
+    load_config(args.config)
     add_event_handlers()
-    main_loop()
+    main_loop(args.debug)
